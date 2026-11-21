@@ -86,20 +86,36 @@ def build_shard(dataset, records, tokenizer, article_encoder, target, arm, calib
     lengths = Counter()
     if arm != "c1":
         lengths.update(len(tokens.ids) for tokens in tokenizer.encode_batch(bodies, add_special_tokens=False))
-        if max(lengths) > (128 if arm == "c2" else 192):
+        if arm in {"c2", "c3"} and max(lengths) > (128 if arm == "c2" else 192):
             raise ValueError("Chunk body exceeds arm token limit")
     if dataset == "bioasq":
         titles = [source.get((chunk.spans[0].pmid, "title"), "") for chunk in chunks]
         vectors = encode(titles, *article_encoder, 512, pairs=bodies)
     else:
         vectors = encode(bodies, *article_encoder, 512)
+    encoder_lengths = None
+    if arm == "r0":
+        if (len(chunks) != len(rows)
+                or any(len(group) != 1 for group in chunks_by_pmid.values())):
+            raise ValueError("R0 must contain exactly one index entry per document")
+        document_tokenizer = article_encoder[0]
+        inputs = titles if dataset == "bioasq" else bodies
+        pairs = bodies if dataset == "bioasq" else None
+        encoder_lengths = document_tokenizer(
+            inputs, text_pair=pairs, truncation=True, max_length=512, return_length=True
+        )["length"]
+        if not all(0 < length <= 512 for length in encoder_lengths):
+            raise ValueError("Invalid R0 encoder token count")
     with TemporaryDirectory(dir=target) as directory:
         stage = Path(directory)
         np.save(stage / "vectors.npy", vectors, allow_pickle=False)
         subprocess.run([sys.executable, "-c", FAISS_WRITER, directory], check=True)
         with (stage / "chunks.jsonl").open("w", encoding="utf-8") as output:
-            for chunk in chunks:
-                output.write(json.dumps(asdict(chunk), ensure_ascii=False) + "\n")
+            for index, chunk in enumerate(chunks):
+                row = asdict(chunk)
+                if encoder_lengths is not None:
+                    row["article_encoder_tokens"] = encoder_lengths[index]
+                output.write(json.dumps(row, ensure_ascii=False) + "\n")
         (stage / "index.faiss").replace(target / "index.faiss")
         (stage / "chunks.jsonl").replace(target / "chunks.jsonl")
     return len(chunks), {"chunker_counts": dict(stats), "body_token_histogram": dict(lengths)}
@@ -121,11 +137,14 @@ def build_dataset(root, dataset, args, tokenizer, encoder, model_hash, calibrati
         "documents_total": expected_count, "documents_per_shard": args.shard_docs,
         "model_revision": MODEL_REVISIONS["article"], "model_sha256": model_hash,
         "tokenizer_sha256": TOKENIZER_SHA256["medcpt"], "encoder_cap": 512,
-        "window_tokens": 128, "overlap_tokens": 0, "embedding_precision": "fp32",
+        "window_tokens": 128, "overlap_tokens": 16 if args.arm == "c1_overlap" else 0, "embedding_precision": "fp32",
         "torch_version": torch.__version__, "torch_threads": args.threads,
         "index": "IndexFlatIP", "faiss_version": version("faiss-cpu"),
         "transformers_version": version("transformers"), "tokenizers_version": version("tokenizers"),
     }
+    if args.arm == "r0":
+        settings.pop("window_tokens")
+        settings["retrieval_unit"] = "whole_document"
     if args.arm == "c2":
         settings["sentence_splitter_sha256"] = sha(Path(__file__).with_name("sentence_packing.py"))
         settings["fragmentation_fallback_sha256"] = sha(Path(__file__).with_name("c2_sentence_packing.py"))
@@ -215,7 +234,7 @@ def main():
     parser.add_argument("--max-new-shards", type=int)
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--model-dir", type=Path, help="Local copy of the pinned article encoder")
-    parser.add_argument("--arm", choices=("c1", "c2", "c3"), default="c1")
+    parser.add_argument("--arm", choices=("c1", "c2", "c3", "r0", "c1_overlap"), default="c1")
     parser.add_argument("--calibration-report", type=Path, help="Saved pilot-only C3 calibration report")
     parser.add_argument("--min-free-mib", type=int, default=0)
     args = parser.parse_args()

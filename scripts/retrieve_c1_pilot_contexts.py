@@ -1,4 +1,4 @@
-"""Search completed C1, C2 or C3 shards and pack reserved pilot contexts."""
+"""Search completed C1, C2, C3 or R0 shards and pack reserved pilot contexts."""
 import argparse
 from dataclasses import asdict
 import hashlib
@@ -75,6 +75,11 @@ def completed_shards(folder, corpus_hash, arm="c1"):
             raise ValueError(f"Wrong document count in index shard {number}")
     if sum(m["chunks"] for m in manifests) != progress["chunks_indexed"]:
         raise ValueError(f"Index totals do not reconcile: {folder}")
+    if arm == "r0" and (
+        settings.get("retrieval_unit") != "whole_document" or
+        any(m["chunks"] != m["documents"] for m in manifests)
+    ):
+        raise ValueError(f"R0 must have one entry per document: {folder}")
     return shards, progress
 
 
@@ -136,12 +141,12 @@ def main():
     from check_medcpt_faiss import MODEL_REVISIONS, encode, gold_for, load_model
     from check_mistral_generation import load_fresh_cases
     from check_retrieval_corpora import load_corpus
-    from retrieval_fixture import CONTEXT_BUDGET, TOKENIZER_SHA256, Chunk, Span, covered_characters, pack
+    from retrieval_fixture import CONTEXT_BUDGET, TOKENIZER_SHA256, Chunk, Span, covered_characters, pack, pack_overlapping
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
     parser.add_argument("--query-model-dir", type=Path)
-    parser.add_argument("--arm", choices=("c1", "c2", "c3"), default="c1")
+    parser.add_argument("--arm", choices=("c1", "c2", "c3", "r0", "c1_overlap"), default="c1")
     parser.add_argument("--index-dir", type=Path, help="Root of the selected arm's verified BioASQ and PubMedQA indexes")
     parser.add_argument("--all-pilot", action="store_true", help="Use all 300 reserved pilot questions")
     args = parser.parse_args()
@@ -211,6 +216,7 @@ def main():
             for _, number, offset in ranking:
                 needed_by_shard[number].add(offset)
         chunks = {}
+        encoder_lengths = {}
         for number, needed in needed_by_shard.items():
             path = shards[number] / "chunks.jsonl"
             if sha(path) != read(shards[number] / "manifest.json")["chunks_sha256"]:
@@ -220,6 +226,11 @@ def main():
                     if index in needed:
                         row = json.loads(line)
                         chunks[number, index] = Chunk(row["id"], tuple(Span(**span) for span in row["spans"]))
+                        if args.arm == "r0":
+                            length = row["article_encoder_tokens"]
+                            if not 0 < length <= 512:
+                                raise ValueError("Invalid R0 encoder token count")
+                            encoder_lengths[number, index] = length
         pmids = {span.pmid for chunk in chunks.values() for span in chunk.spans}
         path = prepared[dataset] / "corpus.jsonl"
         corpus = load_corpus(path, hashes[dataset], pmids)
@@ -230,14 +241,21 @@ def main():
             task, question, stratum = questions[qid]
             if question != original_questions[qid]:
                 raise ValueError(f"Question identity mismatch: {qid}")
-            context, count, trace, delivered = pack(
-                [chunks[number, offset] for _, number, offset in ranking], source, tokenizers["mistral"])
+            ranked = [chunks[number, offset] for _, number, offset in ranking]
+            if args.arm == "c1_overlap":
+                context, count, trace, delivered = pack_overlapping(ranked, source, tokenizers["mistral"])
+            else:
+                context, count, trace, delivered = pack(
+                    ranked, source, tokenizers["mistral"],
+                    overflow="whole_document" if args.arm == "r0" else "skip")
             if len(ranking) != 50 or count > CONTEXT_BUDGET or any(
                 context[lo:hi] != source[s.pmid, s.field][s.start:s.end] for s, lo, hi in delivered
             ):
                 raise ValueError(f"Invalid context: {qid}")
             for item, (score, number, offset) in zip(trace, ranking, strict=True):
                 item.update(inner_product=score, shard=number, offset=offset)
+                if args.arm == "r0":
+                    item["article_encoder_tokens"] = encoder_lengths[number, offset]
             results.append({
                 "question_id": qid, "question": question, "task": task, "pilot_stratum": stratum, "context": context,
                 "context_tokens": count,

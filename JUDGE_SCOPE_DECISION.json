@@ -1,0 +1,105 @@
+{
+  "date": "2026-11-20",
+  "status": "User-approved judge-role change; pilot validation and preregistration pending",
+  "reason": "Reduce paid API use while retaining an independent judge comparison",
+  "proposal_v2_roles": {
+    "primary": "gpt-4.1-mini-2025-04-14",
+    "secondary": "Qwen2.5-14B-Instruct on a stratified 20% subsample"
+  },
+  "revised_roles": {
+    "primary": "Qwen2.5-14B-Instruct",
+    "comparison": "gpt-4.1-mini-2025-04-14 on a smaller prespecified stratified subset"
+  },
+  "user_authorization": "User selected the second approach: Qwen primary, OpenAI on a fixed comparison subset",
+  "pilot_implementation": {
+    "model": "qwen2.5:14b-instruct-q4_K_M",
+    "backend": "local Ollama",
+    "quantisation": "Q4_K_M",
+    "temperature": 0,
+    "seed": 13,
+    "context_window": 8192,
+    "status": "Six-case local fixture technically verified after timeout recovery: 20 completed stages, 2 inapplicable support checks, original 4 timeout failures preserved. Broader validity, reliability and throughput assessment pending."
+  },
+  "comparison_sampling": {
+    "selection_unit": "question",
+    "strata": [
+      "dataset",
+      "question type"
+    ],
+    "pairing": "Use the same selected questions across compared arms where applicable",
+    "fraction": null,
+    "cash_limit": null,
+    "freeze_requirement": "Set sample, weighting, precision target and spending limit before main study outcomes"
+  },
+  "reliability": "Retain the planned repeated-scoring reliability check using the revised primary judge",
+  "required_validation": [
+    "Six-case Qwen fixture with raw calls and claim review",
+    "Pilot throughput, memory use and parsing/missing-score assessment",
+    "Independent manual review and OpenAI comparison when funded",
+    "Amend and preregister the judge roles before main execution"
+  ],
+  "unresolved": [
+    "OpenAI subset size and budget",
+    "Quantisation feasibility and sensitivity",
+    "Agreement and validity evidence"
+  ],
+  "decision_limits": "Equal effectiveness has not been established. No new paid calls are started by this change.",
+  "broader_pilot_validation": {
+    "status": "Completed: 36 evaluations, 120 completed stages, 12 inapplicable checks, zero failed stages",
+    "base_records": 30,
+    "additional_repeated_evaluations": 6,
+    "selection_plan": "outputs/judging/qwen_validation_plan.json",
+    "log": "/private/tmp/faithful-c1-build.MYABAr/qwen_broader_validation.log",
+    "selection_choice": "Agent-selected diagnostic allocation, balanced across dataset groups and all nine settings, fixed before these judge scores",
+    "remaining": "Independent manual review, final reliability sample and OpenAI comparison design",
+    "report": "outputs/judging/qwen_validation_v1/validation_report.json",
+    "quality_review": {
+      "status": "Assistant diagnostic review completed; semantic failure cases documented",
+      "report": "outputs/judging/qwen_quality_review/quality_review.json",
+      "regression_cases": "outputs/judging/qwen_quality_review/regression_cases.json",
+      "scale_up_assessment": "Correct and revalidate targeted failures before full pilot judging",
+      "independent_validity_review": "Pending",
+      "runtime_restoration": "Required before new inference"
+    },
+    "runtime_restoration": "Completed in durable task-specific Application Support storage; model digest and engine match the original run"
+  },
+  "prompt_revision": {
+    "candidate": "grounding_v2",
+    "status": "Ten-case regression completed and inspected; mixed results with residual semantic errors",
+    "decision": "outputs/judging/qwen_quality_review/prompt_revision_decision.json",
+    "plan": "outputs/judging/qwen_grounding_v2_plan.json",
+    "results": "outputs/judging/qwen_grounding_v2",
+    "limits": "Pilot customization; semantic adjudication and fresh holdout validation required before freeze",
+    "review": "outputs/judging/qwen_grounding_v2/regression_review.json"
+  },
+  "fresh_holdout": {
+    "status": "Paired scoring and assistant diagnostic review complete; no overall prompt winner established",
+    "records": 30,
+    "paired_evaluations": 60,
+    "excluded_development_questions": 36,
+    "plan": "outputs/judging/qwen_holdout_v1/plan.json",
+    "review_inputs": "outputs/judging/qwen_holdout_v1",
+    "choice": "Agent-selected diagnostic allocation using the existing 30-record quotas; no judge outcomes used",
+    "remaining": "Planned independent judge comparison, final reliability assessment and explicit scoring-configuration decision",
+    "log": "/Users/sai/Library/Application Support/faithful-rag/logs/qwen_holdout_v1.log",
+    "runtime_outputs": "/Users/sai/Library/Application Support/faithful-rag/runs/qwen_holdout_v1",
+    "startup_note": "Launcher newline-escaping error corrected and compile-checked before inference; first original request verified",
+    "report": "outputs/judging/qwen_holdout_v1/grounding_v2/comparison_report.json",
+    "candidate_missing_support_measurements": 2,
+    "assistant_review": "outputs/judging/qwen_holdout_v1/assistant_review.json",
+    "paired_audit": "outputs/judging/qwen_holdout_v1/paired_audit.json"
+  },
+  "independent_pilot_comparison": {
+    "date": "2026-11-21",
+    "status": "Batch inputs prepared locally; live execution and reconciliation pending",
+    "records": 30,
+    "prompt_variants": 2,
+    "stage1_requests": 172,
+    "maximum_stage2_requests": 112,
+    "plan": "outputs/judging/independent_batch_v1/manifest.json",
+    "estimated_batch_usd_proxy": 0.1035588,
+    "cost_limitations": "Estimate uses saved Qwen text lengths; independent-judge outputs can differ. No paid calls performed in preparation.",
+    "dependency_policy": "Stage two uses fresh independent-judge statements and claims",
+    "main_study_subset": "Undecided"
+  }
+}

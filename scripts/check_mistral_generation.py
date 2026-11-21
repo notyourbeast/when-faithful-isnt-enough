@@ -171,12 +171,52 @@ def load_fresh_cases(root, tokenizer):
             yield dataset, task, qid, question, reference, "r2", ""
 
 
+def load_retrieved_cases(root, tokenizer):
+    """Use the same reserved questions with their verified full-corpus C1 contexts."""
+    retrieval = root / "outputs/retrieval/c1_fresh_full_contexts.json"
+    if not retrieval.is_file():
+        raise ValueError("Full-corpus C1 contexts are missing. Finish both indexes and run retrieve_c1_pilot_contexts.py first.")
+    report = json.loads(retrieval.read_bytes())
+    if report["arm"] != "c1" or set(report["datasets"]) != {"bioasq", "pubmedqa"}:
+        raise ValueError("Unexpected C1 retrieval report")
+    candidates = {}
+    for dataset, entry in report["datasets"].items():
+        index = root / "outputs/retrieval/full_indexes/c1" / dataset
+        settings = json.loads((index / "settings.json").read_bytes())
+        status = json.loads((index / "progress.json").read_bytes())
+        if (not status["complete"] or entry["documents"] != settings["documents_total"]
+                or entry["documents"] != status["documents_indexed"]
+                or entry["chunks"] != status["chunks_indexed"]
+                or report["corpus_sha256"][dataset] != settings["corpus_sha256"]):
+            raise ValueError(f"Retrieved contexts do not match completed {dataset} index")
+        for row in entry["queries"]:
+            key = dataset, row["question_id"]
+            count = len(tokenizer.encode(row["context"], add_special_tokens=False).ids)
+            if key in candidates or count != row["context_tokens"] or count > 1024:
+                raise ValueError(f"Unexpected retrieved context: {key}")
+            candidates[key] = row
+    seen = set()
+    for dataset, task, qid, question, reference, arm, _ in load_fresh_cases(root, tokenizer):
+        if arm != "r1":
+            continue
+        key = dataset, qid
+        row = candidates.get(key)
+        if row is None or row["question"] != question or row["task"] != task:
+            raise ValueError(f"Retrieved context and reserved pilot question differ: {key}")
+        seen.add(key)
+        yield dataset, task, qid, question, reference, "c1", row["context"]
+    if seen != candidates.keys():
+        raise ValueError("C1 report includes questions outside the fresh pilot comparison")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
     parser.add_argument("--ollama", default="http://127.0.0.1:11435")
     parser.add_argument("--prompt-variant", choices=("original", "label_only"), default="original")
-    parser.add_argument("--fresh", action="store_true", help="Use four additional reserved questions, R1 and R2")
+    sample = parser.add_mutually_exclusive_group()
+    sample.add_argument("--fresh", action="store_true", help="Use four additional reserved questions, R1 and R2")
+    sample.add_argument("--fresh-retrieved", action="store_true", help="Use full-corpus C1 contexts for the same fresh questions")
     args = parser.parse_args()
     base = args.ollama.rstrip("/")
     endpoint = urlsplit(base)
@@ -195,10 +235,23 @@ def main():
     if not any(entry["name"] == MODEL and entry["digest"] == MODEL_DIGEST for entry in installed):
         raise ValueError("Pinned Mistral model tag and digest not found")
     results = []
-    cases = list(load_fresh_cases(root, Tokenizer.from_file(str(tokenizer_file))) if args.fresh else load_cases(root))
-    if len(cases) != (8 if args.fresh else 12):
+    tokenizer_core = Tokenizer.from_file(str(tokenizer_file))
+    retrieval_hash = None
+    if args.fresh_retrieved:
+        cases = list(load_retrieved_cases(root, tokenizer_core))
+        prefix, expected = "mistral_pilot_fresh_c1", 4
+        scope = "Four fresh reserved labelled pilot questions, full-corpus C1 contexts"
+        retrieval_hash = hashlib.sha256((root / "outputs/retrieval/c1_fresh_full_contexts.json").read_bytes()).hexdigest()
+    elif args.fresh:
+        cases = list(load_fresh_cases(root, tokenizer_core))
+        prefix, expected = "mistral_pilot_fresh", 8
+        scope = "Four fresh reserved labelled pilot questions, R1 and R2"
+    else:
+        cases = list(load_cases(root))
+        prefix, expected = "mistral_pilot_fixture", 12
+        scope = "Four reserved labelled pilot questions, C1, R1 and R2"
+    if len(cases) != expected:
         raise ValueError("Unexpected number of reserved pilot inputs")
-    prefix = "mistral_pilot_fresh" if args.fresh else "mistral_pilot_fixture"
     baseline_by_key = {}
     if args.prompt_variant != "original":
         baseline = json.loads((root / f"outputs/generation/{prefix}.json").read_bytes())
@@ -207,6 +260,8 @@ def main():
                 baseline["tokenizer_config_sha256"]) != (
                 MODEL_DIGEST, version, OPTIONS, hashlib.sha256(config_raw).hexdigest()):
             raise ValueError("Baseline runtime, model, options or tokenizer configuration differs")
+        if retrieval_hash is not None and baseline.get("retrieval_report_sha256") != retrieval_hash:
+            raise ValueError("Baseline and comparison retrieval reports differ")
         if set(baseline_by_key) != {(dataset, qid, arm) for dataset, _, qid, _, _, arm, _ in cases}:
             raise ValueError("Baseline and comparison cases differ")
         for dataset, task, qid, question, _, arm, context in cases:
@@ -242,8 +297,8 @@ def main():
     output = root / f"outputs/generation/{prefix}{suffix}.json"
     output.parent.mkdir(parents=True, exist_ok=True)
     report = {
-        "scope": ("Four fresh reserved labelled pilot questions, R1 and R2" if args.fresh
-                  else "Four reserved labelled pilot questions, C1, R1 and R2"),
+        "scope": scope,
+        **({"retrieval_report_sha256": retrieval_hash} if retrieval_hash else {}),
         "prompt_variant": args.prompt_variant,
         "model": MODEL, "ollama_model_digest": MODEL_DIGEST, "quantisation": "Q4_K_M",
         "tokenizer_revision": TOKENIZER_REVISION,
