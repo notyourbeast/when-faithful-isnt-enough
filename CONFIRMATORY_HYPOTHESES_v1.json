@@ -1,0 +1,24 @@
+{
+  "date": "2026-11-30",
+  "status": "candidate implementation; not preregistered or empirically calibrated",
+  "source": "Exact hypothesis statements supplied by user in chat; Sections 5.9 and 5.10 previously transcribed by user",
+  "hypotheses": {
+    "H1": "In each dataset and chunking configuration, faithfulness discriminates evidence misses from hits poorly: the upper bound of the 95% confidence interval for AUROC is below 0.70.",
+    "H2": "The population-averaged masking rate among answered evidence misses differs between at least two chunking configurations. The expected direction is higher masking for sentence-coherent configurations (sentence-packing and semantic) than for fixed-size; tests are two-sided.",
+    "H3": "In each dataset and configuration, reference-based context recall has a higher AUROC than faithfulness for evidence misses, evaluated on the same cases."
+  },
+  "implementation": "scripts/confirmatory_auroc.py",
+  "choices_requiring_freeze": {
+    "H1": "Two-sided normal-approximation 95% CI using question-cluster-bootstrap SE. Conservative doubled lower-tail p matches upper-CI < .70; not ordinary one-sided alpha .05.",
+    "H3": "One-sided paired AUROC difference CR minus F > 0 with question-cluster-bootstrap SE.",
+    "scope": "BioASQ and labelled PubMedQA, C1-C3; auxiliary PQA-U excluded.",
+    "multiplicity": "Maximum component p for each IUT family; Holm across H1/H2 omnibus/H3; H2 pairwise gated on family-adjusted omnibus and Holm within three contrasts.",
+    "bootstrap": "2000 stratified question draws before shared eligibility; paired scores and arms retained together.",
+    "degeneracy": "Absent outcome classes or zero bootstrap variance produce unavailable tests, not zero p."
+  },
+  "remaining": [
+    "Type-I-error and interval-coverage calibration",
+    "Pilot-informed GEE power simulation and sample-size selection",
+    "Freeze analysis choices and preregister before main run"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-26",
+  "source": "User transcription in chat; not independently verified against DOCX in this turn",
+  "section_5_9": {
+    "unit": "Question clusters; bootstrap 2000 replicates stratified by dataset and question type; gold-document connected-component resampling sensitivity",
+    "H2": "Logistic GEE on answered scored evidence misses in C1-C3, exchangeable correlation within question, predictors arm/dataset/type; standardise M1 to study dataset-by-type composition; compare standardised rates with omnibus Wald then Holm pairwise tests",
+    "selection": "M1 is pipeline-descriptive, not an isolated causal chunk-coherence effect; report M3/M4 and shared-failure M1",
+    "AUROC": "Within each dataset and arm, 1-F and 1-CR detect BEC=0 versus BEC>0 on answered cases with both scores; pooled summaries average within-dataset AUROCs",
+    "secondary": "Failure x Arm all-answered model; RQ3 arm x dataset and arm x type terms; Failure x Arm x Dataset all-pairs interaction includes lower-order terms",
+    "multiplicity": "H1/H3 intersection-union across required dataset/arm components at alpha .05; Holm across H1,H2 omnibus,H3 families; gate H2 pairwise then Holm across three contrasts",
+    "fallback": "Firth-penalised logistic regression after separation or GEE nonconvergence, clustered-bootstrap intervals; marginalised question-random-intercept binomial GLMM sensitivity",
+    "missing": "Primary excludes missing faithfulness; low/high sensitivity codings",
+    "exploratory": "Chunk-length and realised-context-length adjustment",
+    "equivalence": "All pairwise 95 percent confidence intervals contained within plus/minus .10 M1, otherwise inconclusive"
+  },
+  "section_5_10": {
+    "planning_only": "1900 questions; miss rates .15/.25/.35 and .24 attrition give about 216/361/505 analysable misses per arm; independent-samples alpha .05/3, power .8 and baseline M1 .6 are approximations",
+    "pilot": "100 reserved BioASQ, 100 reserved PQA-L, 100 PQA-U for retrieval/parsing; all pilot questions excluded from main",
+    "sample_rule": "Using pilot estimates, smallest stratified BioASQ sample from 1000 to eligible maximum with simulated power at least .80 for .10 M1 difference; use maximum and report achieved power if none qualifies",
+    "preregistration": "After pilot, before main, register hypotheses, thresholds, sample, model/library versions, parsing/exclusions and analysis code on OSF; disclose deviations"
+  },
+  "H1_H3_exact_statements": {
+    "H1": "In each dataset and chunking configuration, faithfulness discriminates evidence misses from hits poorly: the upper bound of the 95% confidence interval for AUROC is below 0.70.",
+    "H2": "The population-averaged masking rate among answered evidence misses differs between at least two chunking configurations. The expected direction is higher masking for sentence-coherent configurations (sentence-packing and semantic) than for fixed-size; tests are two-sided.",
+    "H3": "In each dataset and configuration, reference-based context recall has a higher AUROC than faithfulness for evidence misses, evaluated on the same cases."
+  }
+}

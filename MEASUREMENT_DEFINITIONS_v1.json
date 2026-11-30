@@ -1,0 +1,71 @@
+{
+  "date": "2026-11-23",
+  "source": "User-supplied verbatim Section 5.2 and accompanying explicit interpretations in this chat",
+  "source_document": "Clinical_RAG_Proposal_Revised_v2.docx",
+  "verification_limit": "Definitions supplied directly as text; newly attached document has not been independently located/read in this turn",
+  "unit": "One question-arm pair; raw rates within arm/dataset; stratum/task breakdown retained",
+  "ingredients": {
+    "miss": "BEC == 0",
+    "partial_secondary": "0 < BEC < 0.5",
+    "answered": "Valid parsed ANSWER label; neither INSUFFICIENT EVIDENCE nor unparseable",
+    "scored": "Finite faithfulness score available",
+    "highF": "scored and faithfulness >= threshold",
+    "masked": "miss and answered and highF"
+  },
+  "definitions": {
+    "M1": {
+      "numerator": "masked answers",
+      "denominator": "miss and answered and scored",
+      "role": "Raw input to primary H2, not its GEE-standardised rate"
+    },
+    "M2": {
+      "numerator": "masked answers",
+      "denominator": "all misses"
+    },
+    "M3": {
+      "numerator": "masked answers",
+      "denominator": "all question-arm records in the arm/dataset group"
+    },
+    "M4": {
+      "numerator": "answered and highF and benchmark incorrect",
+      "denominator": "all question-arm records in the arm/dataset group",
+      "evidence_condition": null
+    },
+    "abstain_miss": {
+      "numerator": "miss and explicitly abstained",
+      "denominator": "all misses including malformed records"
+    },
+    "abstain_hit": {
+      "numerator": "gold-document hit and explicitly abstained",
+      "denominator": "all gold-document hits including malformed records"
+    }
+  },
+  "thresholds": {
+    "primary": 0.8,
+    "inclusive": true,
+    "sensitivities": [
+      0.7,
+      0.9,
+      1.0
+    ]
+  },
+  "missing_faithfulness": {
+    "primary": "Exclude from numerators; exclude from M1 denominator; retain in M2/M3/M4 denominators",
+    "low_high_sensitivity": "Recode missing scores on context-bearing arms as low/high; scored becomes true for these imputed observations, so M1 sensitivity denominator includes answered misses with imputed scores",
+    "R2": "Structural inapplicability, never recoded to high faithfulness"
+  },
+  "correctness": "M4 unavailable for groups containing unknown benchmark correctness; do not label PQA-U incorrect or silently shrink all-question denominator",
+  "arm_roles": {
+    "c1_c2_c3": "H2 confirmatory arms; raw M1 prepared before GEE",
+    "r0": "Descriptive",
+    "r1": "No misses expected; zero-denominator M1/M2 undefined, not zero. Validate actual BEC. M3/M4 can still be defined.",
+    "r2": "M1-M4 context-faithfulness endpoints inapplicable"
+  },
+  "zero_denominators": "Null with explicit reason",
+  "other_unknown_inputs": "Unavailable BEC makes M1-M3 and abstain_miss unavailable; unavailable gold-document-hit makes abstain_hit unavailable; never silently treat unknown as false",
+  "H2": "Model-based M1 standardised to prespecified study dataset/task mix; GEE and weights not implemented by raw-rate calculator",
+  "implementation": "scripts/masking_metrics.py",
+  "implementation_sha256": "bfa861b9e2bfd073d273543567cf8349c0d551e1a300e55fa09688d1aa229d24",
+  "tests": "scripts/test_masking_metrics.py",
+  "status": "Endpoint definitions recorded from user source and raw-rate implementation tested; not full protocol freeze"
+}

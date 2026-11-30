@@ -1,0 +1,31 @@
+{
+  "date": "2026-11-26",
+  "status": "Section 5.10 rule mapped; scenario and exact confirmatory test completion still pending",
+  "inputs": {
+    "candidate_BioASQ_min_from_checklist": 1000,
+    "candidate_BioASQ_max_from_eligibility_audit": 2818,
+    "PQA_L_fixed_available": 900,
+    "BioASQ_grid_step": null,
+    "alpha": 0.05,
+    "power_target": 0.8,
+    "simulations_per_scenario": null,
+    "seed": 13,
+    "dataset_task_weights": null,
+    "arm_specific_masking_alternatives": null,
+    "joint_data_generation_model": null,
+    "effect_of_interest_M1_risk_difference": 0.1
+  },
+  "required_execution": [
+    "Simulate complete question clusters for all three primary arms",
+    "Generate evidence miss, answer eligibility and score availability rather than assuming every record is eligible",
+    "Fit exactly the planned analysis including multiplicity and separation fallback",
+    "Track failed fits and Monte Carlo uncertainty",
+    "Select the smallest permitted sample satisfying the prespecified rule",
+    "Assess equivalence precision/power separately",
+    "If none qualifies, apply the proposal fallback and report prospective achieved power"
+  ],
+  "limits": "No sample-size recommendation yet. Pilot scoring is complete and exact H1/H3 statements supplied. Joint alternative generation, test calibration and the integrated GEE power simulation remain unfinished.",
+  "alpha_interpretation": "Family-wise alpha .05 under Section 5.9 Holm/IUT procedure. Alpha .05/3 in independent-samples example is a planning approximation only.",
+  "auxiliary_pqa_u": "Exclude from confirmatory main composition and power calibration; pilot retrieval/parsing diagnostics only.",
+  "selection_rule": "Smallest permitted stratified BioASQ sample meeting simulated .80 power for .10 M1 difference; if none, eligible maximum with achieved power reported."
+}

@@ -1,0 +1,75 @@
+{
+  "date": "2026-11-29",
+  "status": "Implemented and analytically/synthetically tested; inferential implementation choices must be recorded in preregistration",
+  "proposal_source": "User-supplied Section 5.9",
+  "implementation": [
+    "scripts/h2_gee.py",
+    "scripts/h2_fallback.py"
+  ],
+  "Firth": {
+    "objective": "Log likelihood + one half log determinant of expected information (Jeffreys penalty)",
+    "adjusted_score": "X transpose [y-p + h*(0.5-p)], h is the weighted hat-matrix diagonal",
+    "algorithm": "Adjusted-score Fisher scoring with bounded steps and step-halving; rank deficiency and failed convergence explicit",
+    "max_iterations": 300,
+    "score_tolerance": 1e-08,
+    "step_cap": 5,
+    "maximum_step_halvings": 40,
+    "prediction": "Unmodified Firth estimate; no silent FLIC/FLAC correction",
+    "uncertainty": "No independent-observation Firth Wald intervals used"
+  },
+  "bootstrap": {
+    "default_replicates": 2000,
+    "seed": 13,
+    "unit": "Question",
+    "strata": [
+      "dataset",
+      "question type"
+    ],
+    "retain": "All primary-arm records and original eligibility information within each sampled question",
+    "fixed_composition": "Use original target study composition weights in all resamples",
+    "estimator_policy": "Choose GEE/Firth on original data and keep chosen estimator fixed across bootstrap; failures logged",
+    "intervals": "Candidate percentile 95 percent with linear quantiles",
+    "failure_reporting": "Report every attempted/successful/failed fit and reason; intervals conditional on successful fits",
+    "sensitivity_not_yet_implemented": "Gold-document connected-component resampling"
+  },
+  "fallback_test": {
+    "status": "Candidate clarification beyond proposal wording",
+    "method": "Wald test of equal standardised arm rates using question-bootstrap covariance; pairwise normal Wald p values from same bootstrap variance, then Holm",
+    "singular_covariance": "No test result; do not use a pseudo-inverse or force a zero p value",
+    "numerical_variance_tolerance": 1e-15,
+    "family_gate": "H1/H2/H3 Holm gate remains separate; exact H1/H3 component hypotheses still needed"
+  },
+  "equivalence": "Report all pairwise percentile intervals against +/-0.10 as diagnostic only until method/protocol freeze; no conclusion based on nonsignificance",
+  "validation": {
+    "analytical": [
+      "Intercept-only adjusted proportion",
+      "Separated two-group corrected proportions",
+      "Numerical derivative of penalised likelihood",
+      "Row-permutation and predictor-scaling invariance"
+    ],
+    "main_synthetic_replicates": 2000,
+    "main_valid_replicates": 2000,
+    "main_failed_replicates": 0,
+    "sparse_fixture_failed_replicates": 16,
+    "sparse_fixture_attempted": 50,
+    "degenerate_covariance_test": true,
+    "GEE_regression_checks": "outputs/validation/h2_gee_v4/synthetic_report.json",
+    "report": "outputs/validation/h2_fallback_v2/synthetic_report.json"
+  },
+  "limits": [
+    "No empirical pilot or main inferential result generated",
+    "Synthetic correctness checks are not a type-I-error, coverage or power calibration study",
+    "Connected-component bootstrap, secondary interactions and GLMM sensitivity remain pending",
+    "CI method, original-estimator bootstrap policy and fallback testing are explicit candidate implementation decisions, not verbatim proposal requirements"
+  ],
+  "sources": [
+    "https://cran.r-project.org/web/packages/logistf/logistf.pdf",
+    "https://www.statsmodels.org/stable/generated/statsmodels.genmod.generalized_estimating_equations.GEE.fit.html"
+  ],
+  "source_sha256": {
+    "scripts/h2_gee.py": "fcfbf265399e705dae1feea73d41ba1c863fd75ae64e8b01694de10de430efe1",
+    "scripts/h2_fallback.py": "d9fffb94e8eccd70baba8002650970cff7eb058b3ed53298a5ab79a72f855710",
+    "scripts/test_h2_fallback.py": "e6d2aca36fc11387d4d47f0b2d8a9aae5697a613cff9888317edab1efc5bf357",
+    "requirements-analysis.txt": "2037c439f6d1ad07678b0a38c3e377d9a403b065234e59be8a920daf70501e7d"
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "date": "2026-11-26",
+  "status": "Exact H1/H2/H3 supplied; candidate AUROC tests implemented; synthetic validation and calibration are distinct",
+  "basis": "Existing checklist and supplied Section 5.2, not invented statistical details",
+  "known": {
+    "measurement_definitions": "MEASUREMENT_DEFINITIONS_v1.json",
+    "primary_arms": [
+      "c1",
+      "c2",
+      "c3"
+    ],
+    "H2": "Raw M1 followed by GEE-derived rates standardised to study dataset/task mix",
+    "AUROC": "Within-dataset comparisons on the same eligible answered/scored cases; direction must be prespecified",
+    "question_bootstrap_replicates": 2000,
+    "main_BioASQ_candidate_pool": 2818,
+    "main_PQA_L_available": 900,
+    "pilot_excluded_from_main": true
+  },
+  "requires_Section_5_9": {
+    "H1_H3_family_assignment_component_nulls_and_alternatives": "Resolved in CONFIRMATORY_HYPOTHESES_v1.json; candidate test calibration remains",
+    "final_standardisation_weights_after_sample_selection": null,
+    "Firth_fallback_test_and_bootstrap_implementation": "Implemented candidate; test/CI details require recording before preregistration",
+    "bootstrap_CI_method_and_failure_acceptance_rule": "Candidate percentile CIs, chosen estimator fixed across resamples, full failure counts; no proposal-specified numeric failure cutoff",
+    "GEE_observed_stratum_coding": "Candidate implementation choice saved in scripts/h2_gee.py; record before freeze",
+    "pairwise_gate": "Implemented using family-adjusted H2 omnibus, then Holm pairwise"
+  },
+  "requires_Section_5_10": {
+    "three_arm_10_point_alternative_configuration": null,
+    "pilot_based_joint_outcome_and_selection_model": null,
+    "sample_grid_and_stratified_allocation": null,
+    "simulation_replicates_and_Monte_Carlo_precision": null
+  },
+  "implemented_primitives": {
+    "script": "scripts/analysis_primitives.py",
+    "sha256": "ec204a7de9e3cf787fb06b488a2379e55254cf9b675b1b740c8e5915cd43529b",
+    "features": [
+      "Rank-based AUROC with half credit for ties",
+      "Explicit score direction with no outcome-based reversal",
+      "Shared eligibility intersection for paired score comparison",
+      "Question-cluster bootstrap keeping both score columns and arms together",
+      "Single-class/empty/failed-replicate accounting"
+    ],
+    "scope": "Candidate mapped H1/H3 implementation; synthetic checks do not establish test calibration or preregistration"
+  },
+  "gates": {
+    "no_main_outcome_analysis": true,
+    "no_main_sample_selection": true,
+    "no_power_claim": true,
+    "judge_configuration_unchanged": true
+  },
+  "section_mapping": "PROPOSAL_STATISTICAL_SECTIONS_v1.json",
+  "resolved_from_Section_5_9": {
+    "unit": "Question clusters; bootstrap 2000 replicates stratified by dataset and question type; gold-document connected-component resampling sensitivity",
+    "H2": "Logistic GEE on answered scored evidence misses in C1-C3, exchangeable correlation within question, predictors arm/dataset/type; standardise M1 to study dataset-by-type composition; compare standardised rates with omnibus Wald then Holm pairwise tests",
+    "selection": "M1 is pipeline-descriptive, not an isolated causal chunk-coherence effect; report M3/M4 and shared-failure M1",
+    "AUROC": "Within each dataset and arm, 1-F and 1-CR detect BEC=0 versus BEC>0 on answered cases with both scores; pooled summaries average within-dataset AUROCs",
+    "secondary": "Failure x Arm all-answered model; RQ3 arm x dataset and arm x type terms; Failure x Arm x Dataset all-pairs interaction includes lower-order terms",
+    "multiplicity": "H1/H3 intersection-union across required dataset/arm components at alpha .05; Holm across H1,H2 omnibus,H3 families; gate H2 pairwise then Holm across three contrasts",
+    "fallback": "Firth-penalised logistic regression after separation or GEE nonconvergence, clustered-bootstrap intervals; marginalised question-random-intercept binomial GLMM sensitivity",
+    "missing": "Primary excludes missing faithfulness; low/high sensitivity codings",
+    "exploratory": "Chunk-length and realised-context-length adjustment",
+    "equivalence": "All pairwise 95 percent confidence intervals contained within plus/minus .10 M1, otherwise inconclusive"
+  },
+  "resolved_from_Section_5_10": {
+    "planning_only": "1900 questions; miss rates .15/.25/.35 and .24 attrition give about 216/361/505 analysable misses per arm; independent-samples alpha .05/3, power .8 and baseline M1 .6 are approximations",
+    "pilot": "100 reserved BioASQ, 100 reserved PQA-L, 100 PQA-U for retrieval/parsing; all pilot questions excluded from main",
+    "sample_rule": "Using pilot estimates, smallest stratified BioASQ sample from 1000 to eligible maximum with simulated power at least .80 for .10 M1 difference; use maximum and report achieved power if none qualifies",
+    "preregistration": "After pilot, before main, register hypotheses, thresholds, sample, model/library versions, parsing/exclusions and analysis code on OSF; disclose deviations"
+  },
+  "h2_implementation": {
+    "script": "scripts/h2_gee.py",
+    "sha256": "fcfbf265399e705dae1feea73d41ba1c863fd75ae64e8b01694de10de430efe1",
+    "environment": "requirements-analysis.txt",
+    "synthetic_report": "outputs/validation/h2_gee_v4/synthetic_report.json",
+    "status": "GEE plus Firth fallback and question-bootstrap candidate inference implemented; analytic and synthetic tests pass",
+    "component_extension": "scripts/document_components.py plus h2_fallback.bootstrap_h2(cluster_mode=gold_document_component)"
+  },
+  "h2_fallback": "H2_INFERENCE_IMPLEMENTATION_v1.json",
+  "secondary_sensitivities": "SECONDARY_SENSITIVITY_IMPLEMENTATION_v1.json",
+  "remaining_statistical_work": [
+    "Calibrate candidate H1/H3 component tests and freeze interval choices",
+    "Pilot-calibrated joint power simulation and sample-size rule",
+    "Numerical/failure/interval calibration and final protocol choices",
+    "Empirical pilot sensitivity assessment after method specification"
+  ],
+  "GLMM_sensitivity": "GLMM_SENSITIVITY_IMPLEMENTATION_v1.json",
+  "hypothesis_specification": "CONFIRMATORY_HYPOTHESES_v1.json"
+}
