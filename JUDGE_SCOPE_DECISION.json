@@ -49,7 +49,6 @@
     "base_records": 30,
     "additional_repeated_evaluations": 6,
     "selection_plan": "outputs/judging/qwen_validation_plan.json",
-    "log": "/private/tmp/faithful-c1-build.MYABAr/qwen_broader_validation.log",
     "selection_choice": "Agent-selected diagnostic allocation, balanced across dataset groups and all nine settings, fixed before these judge scores",
     "remaining": "Independent manual review, final reliability sample and OpenAI comparison design",
     "report": "outputs/judging/qwen_validation_v1/validation_report.json",
@@ -81,8 +80,6 @@
     "review_inputs": "outputs/judging/qwen_holdout_v1",
     "choice": "Agent-selected diagnostic allocation using the existing 30-record quotas; no judge outcomes used",
     "remaining": "Planned independent judge comparison, final reliability assessment and explicit scoring-configuration decision",
-    "log": "/Users/sai/Library/Application Support/faithful-rag/logs/qwen_holdout_v1.log",
-    "runtime_outputs": "/Users/sai/Library/Application Support/faithful-rag/runs/qwen_holdout_v1",
     "startup_note": "Launcher newline-escaping error corrected and compile-checked before inference; first original request verified",
     "report": "outputs/judging/qwen_holdout_v1/grounding_v2/comparison_report.json",
     "candidate_missing_support_measurements": 2,
@@ -100,6 +97,199 @@
     "estimated_batch_usd_proxy": 0.1035588,
     "cost_limitations": "Estimate uses saved Qwen text lengths; independent-judge outputs can differ. No paid calls performed in preparation.",
     "dependency_policy": "Stage two uses fresh independent-judge statements and claims",
-    "main_study_subset": "Undecided"
+    "main_study_subset": "Undecided",
+    "execution_status": "Both Batch stages completed and reconciled; all 284 responses structurally validated. Source-bound disagreement review completed; no overall judge or prompt winner established.",
+    "authorization": {
+      "date": "2026-11-21",
+      "scope": "30 frozen records, both prompt variants, both Batch stages",
+      "budget_usd": 1.0,
+      "user_explicit_approval": true
+    },
+    "remaining": "Final main-study scoring decisions and preregistration; no further Batch execution is pending under this completed comparison.",
+    "billing_retry": {
+      "date": "2026-11-21",
+      "user_report": "Credits added",
+      "remote_reconciliation": "No Batch matched the existing input file before retry",
+      "result": "Subsequent retry accepted after user billing update",
+      "input_file_reused": true,
+      "further_retries": "Not attempted"
+    },
+    "execution_evidence": "outputs/judging/independent_batch_v1/execution",
+    "budget_check": {
+      "stage1_actual_input_tokens": 202584,
+      "stage1_actual_output_tokens": 22426,
+      "stage1_usd_upper_estimate_ignoring_cache_discount": 0.058457600000000005,
+      "stage2_input_estimate_with_overhead": 204901,
+      "stage2_max_output_tokens": 458752,
+      "stage2_conservative_usd": 0.40798180000000006,
+      "combined_conservative_usd": 0.46643940000000006,
+      "authorized_usd": 1
+    },
+    "usage_summary": {
+      "stages": {
+        "stage1": {
+          "responses": 172,
+          "input_tokens": 202584,
+          "output_tokens": 22426,
+          "cached_input_tokens": 0
+        },
+        "stage2": {
+          "responses": 112,
+          "input_tokens": 170993,
+          "output_tokens": 19840,
+          "cached_input_tokens": 0
+        }
+      },
+      "total_input_tokens": 373577,
+      "total_output_tokens": 42266,
+      "cached_input_tokens": 0,
+      "estimated_usd_ignoring_cache_discount": 0.10852820000000002,
+      "authorized_usd": 1,
+      "note": "Cost estimate from returned token usage and planned Batch rates; billing invoice not inspected."
+    },
+    "comparison_report": "outputs/judging/independent_batch_v1/reconciled_v2/report.json",
+    "interpretation": "Agreement is descriptive, not evidence of correctness or a prompt winner; two Qwen v2 support measurements remain missing.",
+    "source_review": {
+      "date": "2026-11-21",
+      "status": "Assistant source-bound diagnostic triage completed for all 22 cases with cross-judge score or status disagreement",
+      "report": "outputs/judging/independent_batch_v1/source_review_v1/review.json",
+      "limits": "Not independent expert annotation, exhaustive per-statement adjudication or a judge error-rate estimate. Shared errors can survive agreement.",
+      "raw_scores_modified": false,
+      "decision": "No overall model or prompt winner established; resolve recorded measurement ambiguities and assess reliability before freeze."
+    }
+  },
+  "reliability_implementation": {
+    "date": "2026-11-21",
+    "status": "810 evaluations completed and audited; fixed-seed repeatability is distinct from validity.",
+    "pilot_plan": "outputs/judging/reliability_pilot_v1/plan.json",
+    "diagnostic_report": "outputs/judging/reliability_diagnostic_v2/report.json",
+    "selected_records": 270,
+    "population_records": 2700,
+    "additional_repeats": 540,
+    "total_evaluations_with_fresh_baseline": 810,
+    "selection_unit": "question-by-arm response record",
+    "threshold_note": "0.8 used explicitly for diagnostic faithfulness agreement; not a new protocol freeze",
+    "limitations": [
+      "Pilot-only, not the main-study sample",
+      "Questions shared across arms require clustered uncertainty",
+      "Fixed-seed repeatability does not establish semantic validity",
+      "Exploratory reliability bootstrap was degenerate at one"
+    ],
+    "execution_result": {
+      "evaluations": 810,
+      "targets": 270,
+      "question_clusters": 194,
+      "raw_http_calls": 3657,
+      "continuous_scores_recomputed": 1620,
+      "point_estimates": "Faithfulness and recall ICC 1; support kappa 1 across 204 available targets",
+      "audit": "outputs/judging/reliability_original_v1_audit/audit.json",
+      "review": "outputs/judging/reliability_original_v1_audit/completion_review.json",
+      "limits": "Fixed-seed within-runtime repeatability only. Three wording-drift flags on one target; one target missing support on all occasions; exploratory bootstrap degenerate at one."
+    }
+  },
+  "pilot_reliability_scoring_configuration": {
+    "date": "2026-11-21",
+    "status": "810 pilot evaluations completed and audited; fixed-seed repeatability verified with semantic and boundary-uncertainty limitations",
+    "config": "PILOT_SCORING_CONFIG_v1.json",
+    "bound_plan": "outputs/judging/reliability_pilot_original_v1/plan.json",
+    "validation": "outputs/judging/reliability_pilot_original_v1/config_check.json",
+    "selection_authority": "Agent implementation choice within pilot scope",
+    "rationale": "Continuity with existing original-prompt baseline; no claim of superiority and no main-study configuration freeze",
+    "verified_checks": 19,
+    "pending": "Final main-study scoring interpretation, uncertainty reporting and preregistration; repeated pilot scoring is complete.",
+    "execution": {
+      "launch_label": "org.faithful-rag.reliability-original-v1",
+      "planned_evaluations": 810,
+      "api_fee_usd": 0,
+      "status": "complete_pending_final_protocol_decisions",
+      "report": "outputs/judging/reliability_pilot_original_v1/live_launch_verification.json"
+    }
+  },
+  "candidate_measurement_policy": {
+    "date": "2026-11-23",
+    "status": "Candidate rules implemented and edge-case checked; main-study freeze pending",
+    "policy": "SCORING_POLICY_CANDIDATE_v1.json",
+    "impact_check": "outputs/judging/scoring_policy_candidate_v1/impact_check.json",
+    "source_gap": "Resolved by user-provided Section 5.2 text and explicit endpoint interpretations",
+    "historical_outputs_unchanged": true,
+    "endpoint_specification": "MEASUREMENT_DEFINITIONS_v1.json",
+    "remaining": "Final policy freeze and statistical calibration; full-pilot ledger integration is complete."
+  },
+  "measurement_ledger": {
+    "date": "2026-11-29",
+    "status": "Full pilot ledger and descriptive rates complete",
+    "directory": "outputs/analysis/pilot_measurement_ledger_full_v1",
+    "distinct_judged_context_records": 2700,
+    "faithfulness_complete": 2700,
+    "context_recall_complete": 2699,
+    "technical_failed_measurements": 2,
+    "support_missing": 9,
+    "primary_H2_effective_counts": [
+      {
+        "arm": "c1",
+        "answered_scored_misses": 13,
+        "masking_events": 8
+      },
+      {
+        "arm": "c2",
+        "answered_scored_misses": 9,
+        "masking_events": 6
+      },
+      {
+        "arm": "c3",
+        "answered_scored_misses": 13,
+        "masking_events": 6
+      }
+    ],
+    "rate_scope": "Reserved pilot descriptive rates only, separated by arm and labelled/auxiliary stratum; not GEE-standardised H2"
+  },
+  "pilot_completion_judging": {
+    "date": "2026-11-23",
+    "status": "Complete and technically reconciled with documented missingness",
+    "planned_evaluations": 2430,
+    "prior_baseline_records_excluded": 270,
+    "manifest_sha256": "259a2079e975f1163515a684500ddd292782e3958c833ba5cd7e9043de1c0807",
+    "live_settings_match_baseline": true,
+    "launch_label": "org.faithful-rag.pilot-completion-original-v1",
+    "api_fee_usd": 0,
+    "estimate_note": "Historical runtime estimate superseded: pilot judging is complete.",
+    "completion_policy": "Preserve raw outputs and failures, sync results on launcher exit, then reconcile with 270 prior baselines. No main-study protocol freeze implied.",
+    "latest_resume": {
+      "date": "2026-11-24",
+      "completed_before_restart": 306,
+      "record_in_progress": "pilot_remaining_0307",
+      "interrupted_stage": "context_recall",
+      "saved_measurements_hash_verified": 1092,
+      "status": "running_after_model_and_configuration_preflight",
+      "controls": "scripts/control_pilot_judging.py",
+      "interrupted_audit_record_preserved": "calls/1400.json",
+      "new_attempt": "calls/1401.json",
+      "historical_event": true
+    },
+    "completion_review": "outputs/analysis/pilot_measurement_ledger_full_v1/completion_review.json",
+    "technical_recovery": "One identical-setting retry per timeout; both APITimeoutError outcomes persist and original attempts retained"
+  },
+  "statistical_implementation": {
+    "date": "2026-11-30",
+    "source_map": "PROPOSAL_STATISTICAL_SECTIONS_v1.json",
+    "status": "Candidate GEE/Firth, secondary models, marginalised GLMM and H1/H3 AUROC tests implemented and synthetic-tested; not calibrated confirmatory findings.",
+    "environment": "requirements-analysis.txt",
+    "synthetic_validation": "outputs/validation/h2_gee_v3/synthetic_report.json",
+    "open_work": [
+      "Type-I-error and coverage calibration",
+      "Pilot-calibrated joint simulation and sample selection",
+      "Final scoring/inference choices and preregistration before main outcomes"
+    ],
+    "auxiliary_data_clarification": "Section 5.10 specifies PQA-U pilot retrieval/parsing checks. Existing extra PQA-U judge outputs are exploratory, not main-study inputs or power-calibration evidence. Active judging workload was not changed during analysis implementation.",
+    "fallback_spec": "H2_INFERENCE_IMPLEMENTATION_v1.json",
+    "secondary_spec": "SECONDARY_SENSITIVITY_IMPLEMENTATION_v1.json",
+    "GLMM_spec": "GLMM_SENSITIVITY_IMPLEMENTATION_v1.json",
+    "hypothesis_spec": "CONFIRMATORY_HYPOTHESES_v1.json"
+  },
+  "reproducibility_checkpoint": {
+    "date": "2026-11-30",
+    "portable_metadata": "Machine-specific paths and remote execution identifiers retained only in the ignored local checkpoint backup.",
+    "historical_records": "Dated audit, run events and hash-bound pilot scoring configuration remain historical; current status is recorded here.",
+    "raw_scores_changed": false
   }
 }

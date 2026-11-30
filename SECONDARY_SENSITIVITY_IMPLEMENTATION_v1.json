@@ -1,0 +1,74 @@
+{
+  "date": "2026-11-29",
+  "status": "Implemented and synthetic-tested; no pilot/main outcome model fitted",
+  "source": "User-supplied proposal Section 5.9",
+  "secondary_models": {
+    "Failure_x_Arm": "All answered, scored C1-C3 pairs, high faithfulness indicator outcome, BEC=0 failure indicator",
+    "Failure_x_Arm_x_Dataset": "Includes all lower-order terms plus nested within-dataset type adjustment",
+    "RQ3": "Answered, scored misses; arm-by-dataset and arm-by-nested-type interactions; report observed-stratum, dataset and type rates/contrasts",
+    "coding": "Dataset main effects plus nonreference type indicators within each dataset avoid nonexistent cells/collinearity",
+    "inference": "GEE with exchangeable question correlation and robust covariance; Firth fallback with clustered bootstrap; secondary tests remain outside H1/H2/H3 confirmatory families"
+  },
+  "document_dependencies": {
+    "definition": "Complete original benchmark document annotations plus annotated snippet-source documents; PubMedQA source PMID. Independent of retrieval, evidence coverage or judge scores.",
+    "graph": "Questions linked by shared canonical PMID; connected components include transitive links across dataset/type boundaries",
+    "resampling": "Whole components resampled within identical dataset/type-count composition signatures",
+    "choice_limits": "This composition-signature blocking is an explicit implementation choice, not a verbatim proposal detail. It conditions on component size/composition. Singleton blocks remain fixed; few or giant components can make uncertainty uninformative.",
+    "fit_vs_resample": "GEE mean/correlation model still clusters by question; the sensitivity changes the resampling unit",
+    "pilot_inventory": {
+      "questions": 200,
+      "components": 200,
+      "largest_component_questions": 1,
+      "cross_dataset_or_type_components": 0,
+      "composition_blocks": 3,
+      "singleton_resampling_blocks": 0,
+      "policy": "Resample whole components within identical dataset/type-count composition signatures. This preserves exact stratum counts but conditions on component size/composition.",
+      "limits": "Singleton blocks cannot vary under resampling; few/large connected components limit effective uncertainty information. This blocking rule is a documented candidate implementation choice."
+    },
+    "inventory_path": "outputs/analysis/pilot_document_dependencies_v1/manifest.json",
+    "measurements_preserved": true
+  },
+  "validation": {
+    "report": "outputs/validation/secondary_components_v2/synthetic_report.json",
+    "H2_component_replicates": 2000,
+    "H2_component_valid": 2000,
+    "secondary_question_valid": 30,
+    "secondary_question_attempted": 30,
+    "secondary_component_valid": 27,
+    "secondary_component_attempted": 30,
+    "secondary_component_failure_reasons": {
+      "separation": 3
+    },
+    "primary_regression": "outputs/validation/h2_fallback_component_extension_regression/synthetic_report.json",
+    "checks": [
+      "Secondary vs conditional-miss eligibility",
+      "Hierarchical three-way terms and observed-type coding",
+      "GEE and Firth paths",
+      "Secondary bootstrap intervals and failure accounting",
+      "Transitive cross-dataset/type document links",
+      "Whole-component and exact stratum-count preservation",
+      "Missing annotation rejection"
+    ]
+  },
+  "implementation_choices_to_record": [
+    "Secondary all-pairs outcome is high faithfulness, inheriting the H2 binary threshold",
+    "Secondary interaction scope inherits C1-C3, not oracle/no-context controls",
+    "Component bootstrap uses composition-signature blocks; inspect singleton/large-component structure in main sample",
+    "Keep previously selected estimator and target weights fixed in bootstrap; report unsuccessful fits"
+  ],
+  "remaining": [
+    "Binomial GLMM random-intercept sensitivity marginalised over random effects",
+    "Exact H1/H3 hypotheses and component tests",
+    "Pilot-calibrated joint power simulation and final sample",
+    "Final method/scoring choices and preregistration"
+  ],
+  "source_sha256": {
+    "secondary_models.py": "0d6c1fc0452c38c63b87684bc1917e82482dbc0d8905c0caf2517f16378838d7",
+    "document_components.py": "727792d664ae3f9b799a31b56ccd9794661db46674af3ddc3bc6a85f9db13a50",
+    "attach_gold_documents.py": "9da32267ed3032a72e2947516c97b86207f86b12b72f74f7121c1df3b962d3df",
+    "h2_gee.py": "fcfbf265399e705dae1feea73d41ba1c863fd75ae64e8b01694de10de430efe1",
+    "h2_fallback.py": "79a6992bc659d66003fdd7568707392f127d282539ff0b910c6635f624842b1c",
+    "test_secondary_components.py": "6961c91d8c438ca51811b7cb93502504740741cb6fa06ffb23cd1e1002377200",
+    "test_h2_fallback.py": "e6d2aca36fc11387d4d47f0b2d8a9aae5697a613cff9888317edab1efc5bf357"
+  }
+}

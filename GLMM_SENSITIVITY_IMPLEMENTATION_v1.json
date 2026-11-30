@@ -1,0 +1,79 @@
+{
+  "date": "2026-11-30",
+  "status": "GLMM sensitivity implemented and numerical/synthetic tests passed; no empirical study fit",
+  "proposal_source": "User-supplied Section 5.9: binomial GLMM with question random intercept, marginalised over the random effect",
+  "role": "Sensitivity analysis alongside primary GEE/Firth; not a replacement or fourth confirmatory family",
+  "implementation": "scripts/h2_glmm.py",
+  "model": {
+    "eligibility": "Exactly the primary H2 answered, scored evidence misses in C1-C3; auxiliary PQA-U excluded",
+    "fixed_effects": "Arm plus observed dataset-by-type strata",
+    "random_intercept": "One normal mean-zero question intercept; common SD",
+    "fitting": "Unpenalised marginal maximum likelihood; conditional Bernoulli likelihood integrated within each question",
+    "population_rates": "Integrate inverse-logit predictions over the normal random intercept, then standardise to fixed study-composition weights",
+    "zero_effect_diagnostic": "Conditional predictions with b=0 are retained only as diagnostic, not reported as marginal estimates"
+  },
+  "numerical_choices": {
+    "method": "Nonadaptive normal Gauss-Hermite quadrature, not the lme4 adaptive algorithm",
+    "initial_nodes": 40,
+    "check_nodes": 80,
+    "maximum_nodes": 160,
+    "accuracy_checks": [
+      "Log likelihood difference per cluster <= 1e-7",
+      "Maximum marginal prediction difference <= 1e-6",
+      "Gradient difference per cluster <= 1e-7"
+    ],
+    "optimisation": "L-BFGS-B with analytic gradients, 3 positive-SD starts plus explicit zero-variance logistic reference; warm start on finer quadrature",
+    "starting_SD": [
+      0.25,
+      1,
+      2
+    ],
+    "positive_SD_bounds": [
+      0.0001,
+      10
+    ],
+    "max_iterations": 500,
+    "zero_variance_tie_loglik_tolerance": 1e-06,
+    "gradient_acceptance": 1e-05,
+    "failure_policy": "Nonconvergence, rank deficiency, fixed-effect separation, inadequate within-question repeat information, upper-SD boundary or unresolved quadrature fail explicitly; no zero imputation or hidden prior"
+  },
+  "bootstrap": {
+    "default_replicates": 2000,
+    "seed": 13,
+    "resampling": "Whole questions stratified by dataset/type, retaining arm records before applying eligibility",
+    "composition": "Fixed target weights in every resample",
+    "CI_method": "Candidate percentile 95 percent, conditional on successful checked GLMM fits",
+    "variance_boundary": "Reported, never treated using a naive interior-parameter Wald test",
+    "full_study_bootstrap_run": false
+  },
+  "validation": {
+    "independent_integration": "Marginal prediction and joint cluster likelihood checked against scipy.integrate.quad",
+    "gradient": "Analytic gradient checked by finite differences",
+    "zero_variance": "Matches ordinary logistic model, including boundary optimum",
+    "resolution": "40-node fit checked at 80; independent 80-node refit checked at 160; rates agree within 1e-5",
+    "inadequate_resolution_test": "quadrature_resolution_check_failed",
+    "synthetic_bootstrap_attempted": 50,
+    "synthetic_bootstrap_valid": 48,
+    "synthetic_bootstrap_failed": 2,
+    "failure_reasons": {
+      "no_converged_positive_variance_start": 2
+    },
+    "report": "outputs/validation/h2_glmm_v2/synthetic_report.json"
+  },
+  "limits": [
+    "Synthetic correctness checks are not a coverage, type-I-error or power calibration study",
+    "No pilot or main outcomes fitted during this implementation task",
+    "Normal random-effect distribution, numerical controls and bootstrap details are explicit implementation choices to document before preregistration",
+    "Weak information about random-intercept variance is possible when few questions contribute multiple eligible arm records; counts are reported",
+    "The unpenalised GLMM can be unavailable under separation while primary GEE/Firth remains separately defined"
+  ],
+  "sources": [
+    "https://lme4.github.io/lme4/reference/glmer.html"
+  ],
+  "source_sha256": {
+    "h2_glmm.py": "fa9f30b4aea3255df3aca2aa93fad03a3136afd1de5c2f71a577d8768deb1c44",
+    "test_h2_glmm.py": "047facda2ce27a751c1d9f1bc23b12f128b90f2c439b0675c2a4e068e0ea6947",
+    "h2_gee.py": "fcfbf265399e705dae1feea73d41ba1c863fd75ae64e8b01694de10de430efe1",
+    "h2_fallback.py": "79a6992bc659d66003fdd7568707392f127d282539ff0b910c6635f624842b1c"
+  }
+}

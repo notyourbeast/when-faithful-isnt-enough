@@ -1,0 +1,57 @@
+{
+  "version": "candidate_v1",
+  "date": "2026-11-23",
+  "status": "Candidate implementation clarification; not main-study freeze and not applied retroactively",
+  "source_basis": "Existing checklist, pilot audits and user-supplied Section 5.2 definitions/interpretations",
+  "maybe": {
+    "answer_type": "Valid PubMedQA benchmark label, distinct from INSUFFICIENT EVIDENCE",
+    "claim_semantics": "Uncertainty about the question proposition, not mere possibility and not absence of results in the excerpt",
+    "support_evidence": "Require source evidence concerning uncertainty or mixed findings on that proposition. Objectives, methods or omitted results alone do not establish it.",
+    "implementation_limit": "Current original-prompt model does not reliably enforce this; fresh validation needed for a changed procedure"
+  },
+  "format_and_answering": {
+    "parser": "Retain existing last-ANSWER-line parser",
+    "separate_fields": [
+      "format validity",
+      "parsed final answer",
+      "explicit abstention",
+      "substantive answering",
+      "contradiction flag"
+    ],
+    "malformed": "No automatic final-label inference. Preserve existing all-output benchmark success calculation and report conditional parsed-answer correctness separately. Substantive answering for malformed outputs remains unadjudicated until a defined annotation procedure.",
+    "abstention": "Do not conflate explicit abstention with malformed output or a Maybe label",
+    "contradictions": "Separate field pending validated extraction; no automatic correction of final-answer correctness"
+  },
+  "claim_wording": {
+    "candidate_rule": "Compare extracted and NLI-returned statement lists in order after whitespace-only normalization. Any wording/count drift invalidates the affected faithfulness measurement for a proposed strict analysis.",
+    "historical_policy": "Keep as-reported scores immutable; strict invalidation is a separate sensitivity/candidate policy requiring validation",
+    "typo_policy": "No automatic typo correction or semantic-equivalence assumption"
+  },
+  "missingness": {
+    "values": "Failures, unconstructed claims, nonfinite scores and invalid wording remain null with distinct reasons; not zero",
+    "reporting": "Show expected, applicable, observed, missing and excluded counts per metric, dataset/task and arm",
+    "fixed_denominator_bounds": "For known eligible N=positive+negative+missing: lower=positive/N, upper=(positive+missing)/N; also report observed positive/(positive+negative)",
+    "unknown_eligibility": "Do not apply fixed-denominator bounds; specify endpoint-specific identification bounds after exact M1-M4 definitions are recovered",
+    "pqa_u": "No benchmark correctness label; exclude from correctness-dependent endpoints, retain eligible context measurements",
+    "r2": "No context-based faithfulness/recall/support; retain benchmark success and parsing results"
+  },
+  "M1_M4": {
+    "status": "Definitions recovered from user-supplied Section 5.2 text and explicit interpretations",
+    "specification": "MEASUREMENT_DEFINITIONS_v1.json",
+    "implementation": "scripts/masking_metrics.py",
+    "implemented": "Raw rates and threshold/missing-score sensitivities implemented and tested; full-data integration and standardised H2 remain pending"
+  },
+  "validation": {
+    "script": "scripts/scoring_policy.py",
+    "script_sha256": "a424743cae05f4cb13c572faffaa7d55f585a17431d2f8831d79f62cf12d3116",
+    "tests": "scripts/test_scoring_policy.py",
+    "new_inference": false
+  },
+  "remaining": [
+    "Integrate complete evidence, correctness and judging ledgers for raw M1-M4; implement GEE standardisation",
+    "Define substantive-answer/contradiction annotation procedure",
+    "Validate changed Maybe and wording-drift handling on fresh data",
+    "Confirm final thresholds and endpoint-specific exclusions",
+    "Document amendment and preregister before main outcomes"
+  ]
+}

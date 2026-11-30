@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-25",
+  "verdict": "On track for auditable pilot completion; not ready for confirmatory main execution",
+  "audit_basis": [
+    "Existing implementation checklist and saved manifests",
+    "User-supplied proposal Section 5.2 text and explicit clarifications",
+    "Pinned pilot scoring configuration and live completion-run manifest",
+    "Re-executed endpoint and eligibility tests"
+  ],
+  "scope_limit": "This is a targeted implementation audit, not a fresh full-document comparison of every proposal section. Full Sections 5.9/5.10 must govern modelling and power decisions.",
+  "verified": [
+    {
+      "check": "BioASQ pilot/main-candidate disjointness",
+      "factoid_pilot": 53,
+      "factoid_main_candidates": 1495,
+      "yesno_pilot": 47,
+      "yesno_main_candidates": 1323,
+      "overlap": 0
+    },
+    {
+      "check": "PubMedQA labelled pilot/main disjointness",
+      "pilot": 100,
+      "main": 900,
+      "overlap": 0
+    },
+    {
+      "check": "Running judge settings",
+      "result": "All pinned primary_judge fields match actual run manifest; local process running"
+    },
+    {
+      "check": "Measurement implementation",
+      "result": "Code hash matches MEASUREMENT_DEFINITIONS_v1.json and endpoint/eligibility tests pass"
+    },
+    {
+      "check": "Rate scope",
+      "result": "Saved rates explicitly restricted to 270-record diagnostic sample; not standardised H2 or full-pilot claims"
+    },
+    {
+      "check": "Ledger coverage",
+      "result": "3000 generation/retrieval records reconciled; R2 and unlabelled correctness handled separately"
+    }
+  ],
+  "material_cautions": [
+    {
+      "item": "Judge validity",
+      "status": "Open",
+      "detail": "Original prompts preserve continuity but known semantic errors and wording drift remain. Perfect fixed-seed repeatability is not validation of correctness."
+    },
+    {
+      "item": "Analysis and power",
+      "status": "Not complete",
+      "detail": "Implement proposal-specified GEE standardisation, observed dataset/task coding, robust inference, multiplicity and fallback; simulate the actual testing procedure before sample selection."
+    },
+    {
+      "item": "Main-study protocol",
+      "status": "Not frozen",
+      "detail": "Finalize missingness, malformed-answer/contradiction policy, Maybe handling, comparison sampling and uncertainty inference. Register before main outcomes."
+    },
+    {
+      "item": "Compute feasibility",
+      "status": "Needs updated workload decision",
+      "detail": "Local judging spans days for pilot and weeks for main; use measured throughput and frozen scope rather than a promised manuscript date."
+    },
+    {
+      "item": "Reproducibility release",
+      "status": "Incomplete",
+      "detail": "Recent scripts/decisions are uncommitted; user retains manual commit/push control. Environment, permitted artifacts and reproduction commands still need a consolidated release."
+    },
+    {
+      "item": "Source coverage",
+      "status": "Partial in this audit",
+      "detail": "Exact Section 5.2 was supplied by user. Do not invent the unresolved details of other proposal sections."
+    }
+  ],
+  "priorities": [
+    "Continue current original-prompt pilot completion as diagnostic work",
+    "Implement/validate statistical pipeline and power simulation while judging runs",
+    "Review pilot validity and choose final scoring policy before main freeze",
+    "Freeze sample and compute/budget scope, then preregister",
+    "Run main experiment only after that gate"
+  ],
+  "main_study_started_by_this_audit": false,
+  "inference_or_raw_scores_changed": false
+}
